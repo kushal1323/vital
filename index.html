@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VitalLog AI — Smart Health Diary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep: #0a1628;
+    --bg-mid: #0e1f3d;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --glass-hover: rgba(255,255,255,0.10);
+    --mint: #4ecdc4;
+    --mint-soft: rgba(78,205,196,0.15);
+    --sky: #74b9e8;
+    --sky-soft: rgba(116,185,232,0.15);
+    --rose: #ff8fa3;
+    --rose-soft: rgba(255,143,163,0.15);
+    --lavender: #c3aae0;
+    --amber: #ffd166;
+    --text-primary: rgba(255,255,255,0.92);
+    --text-secondary: rgba(255,255,255,0.55);
+    --text-muted: rgba(255,255,255,0.3);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(78,205,196,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(116,185,232,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(195,170,224,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgShift 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0.7; transform: scale(1.05); }
+  }
+
+  /* Floating orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    animation: float 8s ease-in-out infinite;
+  }
+  .orb-1 { width: 300px; height: 300px; background: rgba(78,205,196,0.08); top: -80px; left: -80px; animation-delay: 0s; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(116,185,232,0.07); bottom: -100px; right: -100px; animation-delay: 3s; }
+  .orb-3 { width: 200px; height: 200px; background: rgba(195,170,224,0.09); top: 50%; left: 60%; animation-delay: 6s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  /* Wrapper */
+  .wrapper {
+    width: 100%;
+    max-width: 780px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--mint-soft);
+    border: 1px solid rgba(78,205,196,0.25);
+    border-radius: 100px;
+    padding: 6px 16px;
+    margin-bottom: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--mint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .logo-pill .dot {
+    width: 6px; height: 6px;
+    background: var(--mint);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, var(--mint) 50%, var(--sky) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+
+  /* Main card */
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 36px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: fadeUp 0.8s ease both 0.2s;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Date bar */
+  .date-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .date-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .streak {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--amber);
+    background: rgba(255,209,102,0.1);
+    border: 1px solid rgba(255,209,102,0.2);
+    border-radius: 100px;
+    padding: 4px 12px;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--glass-border);
+  }
+
+  /* Journal textarea */
+  .journal-area {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    padding: 20px 20px 50px;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    min-height: 160px;
+  }
+
+  textarea::placeholder { color: var(--text-muted); }
+
+  textarea:focus {
+    border-color: rgba(78,205,196,0.4);
+    background: rgba(78,205,196,0.03);
+    box-shadow: 0 0 0 3px rgba(78,205,196,0.08);
+  }
+
+  .char-count {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Mood bar */
+  .mood-section {
+    margin-bottom: 28px;
+  }
+
+  .mood-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .mood-emojis {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mood-emoji {
+    font-size: 22px;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .mood-emoji:hover { background: rgba(255,255,255,0.1); transform: scale(1.15); }
+  .mood-emoji.active {
+    border-color: var(--mint);
+    background: var(--mint-soft);
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(78,205,196,0.3);
+  }
+
+  .mood-track {
+    flex: 1;
+    position: relative;
+  }
+
+  .mood-track-bg {
+    height: 6px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+
+  .mood-track-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--rose), var(--amber), var(--mint));
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .mood-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  /* Symptom grid */
+  .symptom-section {
+    margin-bottom: 32px;
+  }
+
+  .symptom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .symptom-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .symptom-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 10px;
+    transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .symptom-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: inherit;
+  }
+
+  .symptom-btn:hover {
+    border-color: rgba(78,205,196,0.3);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .symptom-btn.selected {
+    background: var(--mint-soft);
+    border-color: rgba(78,205,196,0.5);
+    color: var(--mint);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(78,205,196,0.15);
+  }
+
+  .symptom-btn.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 6px; right: 8px;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--mint);
+  }
+
+  .symptom-count-badge {
+    position: absolute;
+    top: -4px; right: -4px;
+    background: var(--rose);
+    color: white;
+    border-radius: 100px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    display: none;
+  }
+
+  .symptom-btn.frequent .symptom-count-badge { display: block; }
+
+  /* Generate button */
+  .gen-btn {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(78,205,196,0.9), rgba(116,185,232,0.85));
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--bg-deep);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 17px 24px;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gen-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .gen-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(78,205,196,0.3); }
+  .gen-btn:hover::before { opacity: 1; }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(14,31,61,0.3);
+    border-top-color: var(--bg-deep);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results screen */
+  .results-section {
+    margin-top: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    background: linear-gradient(135deg, #fff, var(--mint));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .report-date {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .result-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 22px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .result-card:hover { border-color: rgba(255,255,255,0.2); }
+
+  .result-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .result-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .result-icon.mint   { background: var(--mint-soft); color: var(--mint); }
+  .result-icon.sky    { background: var(--sky-soft); color: var(--sky); }
+  .result-icon.rose   { background: var(--rose-soft); color: var(--rose); }
+  .result-icon.amber  { background: rgba(255,209,102,0.15); color: var(--amber); }
+  .result-icon.lavender { background: rgba(195,170,224,0.15); color: var(--lavender); }
+
+  .result-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .result-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .result-text strong { color: var(--text-primary); font-weight: 500; }
+
+  /* Warning card */
+  .warning-card {
+    background: rgba(255,143,163,0.08);
+    border: 1px solid rgba(255,143,163,0.3);
+    border-radius: var(--radius-sm);
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    animation: fadeUp 0.6s ease both 0.3s;
+  }
+
+  .warning-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    color: var(--rose);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .warning-text {
+    font-size: 13px;
+    color: rgba(255,143,163,0.8);
+    line-height: 1.7;
+  }
+
+  /* Mood score display */
+  .mood-score-display {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .score-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .score-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    min-width: 50px;
+    text-align: right;
+  }
+
+  /* Tags */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .tag {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 12px;
+  }
+
+  /* Disclaimer */
+  .disclaimer {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--glass-border);
+    margin: 28px 0;
+  }
+
+  /* Reset btn */
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 10px 20px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .reset-btn:hover {
+    background: rgba(255,255,255,0.06);
+    color: var(--text-primary);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* Animations for results */
+  .result-card { animation: fadeUp 0.5s ease both; }
+  .result-card:nth-child(1) { animation-delay: 0.05s; }
+  .result-card:nth-child(2) { animation-delay: 0.12s; }
+  .result-card:nth-child(3) { animation-delay: 0.19s; }
+  .result-card:nth-child(4) { animation-delay: 0.26s; }
+  .result-card:nth-child(5) { animation-delay: 0.33s; }
+
+  /* Loading dots */
+  .loading-dots span {
+    display: inline-block;
+    animation: blink 1.2s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100% { opacity: 0; } 40% { opacity: 1; } }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .card { padding: 24px 20px; }
+    .date-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<div class="wrapper">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-pill"><div class="dot"></div> AI Health Intelligence</div>
+    <h1>VitalLog AI</h1>
+    <p class="subtitle">Your intelligent daily health companion — journal, track, and understand.</p>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card" id="mainCard">
+
+    <!-- Date Bar -->
+    <div class="date-bar">
+      <span class="date-text" id="dateText"></span>
+      <span class="streak" id="streakBadge">🔥 <span id="streakCount">3</span> day streak</span>
+    </div>
+
+    <!-- Journal Section -->
+    <div class="journal-area">
+      <div class="section-label">Daily Journal</div>
+      <textarea id="journalText" rows="6"
+        placeholder="How are you feeling today? Describe your mood, energy, any worries or joys…"></textarea>
+      <span class="char-count" id="charCount">0 / 500</span>
+    </div>
+
+    <!-- Mood Section -->
+    <div class="mood-section">
+      <div class="section-label">Mood Check-In</div>
+      <div class="mood-row">
+        <div class="mood-emojis" id="moodEmojis">
+          <div class="mood-emoji" data-val="1" title="Very Low">😔</div>
+          <div class="mood-emoji" data-val="2" title="Low">😕</div>
+          <div class="mood-emoji" data-val="3" title="Neutral">😐</div>
+          <div class="mood-emoji" data-val="4" title="Good">🙂</div>
+          <div class="mood-emoji" data-val="5" title="Great">😊</div>
+        </div>
+        <div class="mood-track">
+          <div class="mood-track-bg">
+            <div class="mood-track-fill" id="moodFill" style="width:0%"></div>
+          </div>
+          <div class="mood-label" id="moodLabel">Select your mood above</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Symptom Section -->
+    <div class="symptom-section">
+      <div class="section-label">Physical Symptoms <span id="symptomCountLabel" style="color:var(--mint);font-size:11px;margin-left:4px;"></span></div>
+      <div class="symptom-grid" id="symptomGrid"></div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="gen-btn" id="genBtn" onclick="generateInsights()">
+      <i data-lucide="sparkles" style="width:18px;height:18px;"></i>
+      Generate Health Insights
+    </button>
+
+    <!-- Results -->
+    <div class="results-section" id="resultsSection" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const SYMPTOMS = [
+  { id: 'headache',    label: 'Headache',     icon: 'brain' },
+  { id: 'backpain',   label: 'Back Pain',    icon: 'activity' },
+  { id: 'fatigue',    label: 'Fatigue',      icon: 'battery-low' },
+  { id: 'nausea',     label: 'Nausea',       icon: 'frown' },
+  { id: 'insomnia',   label: 'Poor Sleep',   icon: 'moon' },
+  { id: 'anxiety',    label: 'Anxiety',      icon: 'zap' },
+  { id: 'chest',      label: 'Chest Tight',  icon: 'heart-pulse' },
+  { id: 'dizzy',      label: 'Dizziness',    icon: 'refresh-cw' },
+  { id: 'joint',      label: 'Joint Pain',   icon: 'bone' },
+  { id: 'appetite',   label: 'Low Appetite', icon: 'utensils' },
+  { id: 'eyes',       label: 'Eye Strain',   icon: 'eye' },
+  { id: 'breath',     label: 'Shortness',    icon: 'wind' },
+];
+
+const MOOD_LABELS = ['', 'Very Low', 'Low', 'Neutral', 'Good', 'Great'];
+const MOOD_COLORS = ['', '#ff8fa3', '#ffb347', '#ffd166', '#74b9e8', '#4ecdc4'];
+
+// Persistent symptom frequency tracking (session-based)
+const symptomHistory = JSON.parse(sessionStorage.getItem('vl_symptoms') || '{}');
+const FREQUENT_THRESHOLD = 3;
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+let selectedSymptoms = new Set();
+let moodScore = 0;
+
+function init() {
+  // Date
+  const now = new Date();
+  document.getElementById('dateText').textContent =
+    now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  // Render symptoms
+  const grid = document.getElementById('symptomGrid');
+  SYMPTOMS.forEach(s => {
+    const freq = symptomHistory[s.id] || 0;
+    const btn = document.createElement('button');
+    btn.className = 'symptom-btn' + (freq >= FREQUENT_THRESHOLD ? ' frequent' : '');
+    btn.dataset.id = s.id;
+    btn.innerHTML = `
+      <span class="symptom-count-badge">${freq}×</span>
+      <i data-lucide="${s.icon}" style="width:20px;height:20px;"></i>
+      ${s.label}`;
+    btn.onclick = () => toggleSymptom(s.id, btn);
+    grid.appendChild(btn);
+  });
+
+  // Mood emojis
+  document.getElementById('moodEmojis').querySelectorAll('.mood-emoji').forEach(el => {
+    el.onclick = () => setMood(parseInt(el.dataset.val), el);
+  });
+
+  // Journal char count + auto mood
+  const ta = document.getElementById('journalText');
+  ta.addEventListener('input', () => {
+    const len = ta.value.length;
+    document.getElementById('charCount').textContent = `${len} / 500`;
+    if (ta.value.length > 10) autoMoodFromText(ta.value);
+  });
+
+  // Lucide icons
+  lucide.createIcons();
+}
+
+function toggleSymptom(id, btn) {
+  if (selectedSymptoms.has(id)) {
+    selectedSymptoms.delete(id);
+    btn.classList.remove('selected');
+  } else {
+    selectedSymptoms.add(id);
+    btn.classList.add('selected');
+  }
+  const cnt = selectedSymptoms.size;
+  document.getElementById('symptomCountLabel').textContent = cnt > 0 ? `${cnt} selected` : '';
+}
+
+function setMood(val, el) {
+  moodScore = val;
+  document.querySelectorAll('.mood-emoji').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  const pct = (val / 5) * 100;
+  const fill = document.getElementById('moodFill');
+  fill.style.width = pct + '%';
+  fill.style.background = `linear-gradient(90deg, var(--rose), ${MOOD_COLORS[val]})`;
+  document.getElementById('moodLabel').textContent = `Mood: ${MOOD_LABELS[val]}`;
+  document.getElementById('moodLabel').style.color = MOOD_COLORS[val];
+}
+
+// Simple sentiment detection from text
+function autoMoodFromText(text) {
+  const positive = ['happy','great','good','amazing','wonderful','love','excited','grateful','joy','calm','peaceful','relaxed','hopeful','blessed','energetic'];
+  const negative = ['sad','bad','tired','anxious','stress','worry','pain','hurt','depressed','lonely','awful','terrible','exhausted','struggling','overwhelmed'];
+  const t = text.toLowerCase();
+  let score = 3;
+  positive.forEach(w => { if (t.includes(w)) score = Math.min(5, score + 0.5); });
+  negative.forEach(w => { if (t.includes(w)) score = Math.max(1, score - 0.5); });
+  const rounded = Math.round(score);
+  const emojiEl = document.querySelector(`.mood-emoji[data-val="${rounded}"]`);
+  if (emojiEl && moodScore === 0) setMood(rounded, emojiEl);
+}
+
+// ─── GENERATE INSIGHTS ───────────────────────────────────────────────────────
+
+async function generateInsights() {
+  const journal = document.getElementById('journalText').value.trim();
+  if (!journal && selectedSymptoms.size === 0 && moodScore === 0) {
+    alert('Please write a journal entry or select at least one symptom.');
+    return;
+  }
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner"></div> Analyzing<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>`;
+
+  // Update symptom history
+  selectedSymptoms.forEach(id => {
+    symptomHistory[id] = (symptomHistory[id] || 0) + 1;
+  });
+  sessionStorage.setItem('vl_symptoms', JSON.stringify(symptomHistory));
+
+  // Simulate AI delay
+  await delay(2400);
+
+  const effectiveMood = moodScore || inferMoodFromText(journal);
+  const results = buildReport(journal, effectiveMood);
+  renderResults(results);
+
+  btn.disabled = false;
+  btn.innerHTML = `<i data-lucide="refresh-cw" style="width:18px;height:18px;"></i> Re-analyze`;
+  lucide.createIcons();
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function inferMoodFromText(text) {
+  if (!text) return 3;
+  const positive = ['happy','great','good','amazing','wonderful','love','excited','grateful','joy','calm'];
+  const negative = ['sad','bad','tired','anxious','stress','worry','pain','hurt','depressed','lonely'];
+  const t = text.toLowerCase();
+  let score = 3;
+  positive.forEach(w => { if (t.includes(w)) score = Math.min(5, score + 0.5); });
+  negative.forEach(w => { if (t.includes(w)) score = Math.max(1, score - 0.5); });
+  return Math.round(score);
+}
+
+function buildReport(journal, mood) {
+  const syms = [...selectedSymptoms];
+  const frequent = syms.filter(id => (symptomHistory[id] || 0) >= FREQUENT_THRESHOLD);
+  const now = new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+
+  // Mental wellness text
+  const mentalTexts = {
+    1: 'Your entries reflect significant emotional strain right now. It\'s okay to not be okay — what you\'re feeling is valid. Consider reaching out to someone you trust, or speak with a mental health professional.',
+    2: 'You seem to be carrying some heaviness today. Small acts of self-care — a short walk, a warm drink, journaling more — can gently shift your inner state.',
+    3: 'Your day feels balanced, though there may be some undercurrents of stress. Mindful breathing and a moment of stillness could help centre you.',
+    4: 'Your emotional tone feels positive and grounded. Acknowledge this — nurturing what\'s working is just as important as addressing what isn\'t.',
+    5: 'Your entry radiates warmth and energy. This is a great foundation for meaningful activity, connection, or tackling something you\'ve been putting off.'
+  };
+
+  // Symptom insights
+  const symptomInsights = {
+    headache:  'Headaches often signal dehydration, screen fatigue, or muscle tension. Try hydrating, stepping away from screens, and gentle neck stretches.',
+    backpain:  'Back discomfort may relate to posture or prolonged sitting. Brief movement breaks every 45 minutes and gentle stretches can offer relief.',
+    fatigue:   'Persistent fatigue may point to disrupted sleep, nutritional gaps, or emotional load. Prioritise 7–8 hours of rest and balanced nutrition.',
+    nausea:    'Nausea can stem from skipped meals, anxiety, or digestive sensitivity. Ginger tea and small frequent meals often help.',
+    insomnia:  'Sleep disruption impacts every system. Try limiting screens an hour before bed and maintaining a consistent sleep schedule.',
+    anxiety:   'Elevated anxiety is your body\'s signal to slow down. Box breathing (4-4-4-4) and physical movement are evidence-backed regulators.',
+    chest:     'Chest tightness warrants attention. If it\'s accompanied by shortness of breath, consider consulting a doctor promptly.',
+    dizzy:     'Dizziness may relate to hydration, blood pressure changes, or inner-ear issues. Move slowly when standing and stay hydrated.',
+    joint:     'Joint discomfort can benefit from gentle movement, anti-inflammatory foods, and adequate hydration. Track patterns for your doctor.',
+    appetite:  'Low appetite often accompanies stress or mood changes. Even small, nutritious snacks help maintain energy and cognitive function.',
+    eyes:      'Eye strain points to digital overuse. Follow the 20-20-20 rule: every 20 mins, look 20 ft away for 20 seconds.',
+    breath:    'Shortness of breath can be anxiety-related, but if persistent, it\'s worth a medical check-in. Diaphragmatic breathing can help in the moment.'
+  };
+
+  // Medical warnings for frequent symptoms
+  const frequentWarnings = {
+    headache:  '⚠️ <strong>Persistent headaches</strong> logged across multiple sessions. Chronic headaches may warrant evaluation for tension-type, migraine, or blood pressure concerns.',
+    backpain:  '⚠️ <strong>Recurring back pain</strong> has been noted. Chronic back pain should be assessed to rule out musculoskeletal or spinal conditions.',
+    fatigue:   '⚠️ <strong>Chronic fatigue</strong> is emerging in your logs. This may indicate thyroid issues, anemia, or sleep disorders — a medical review is advisable.',
+    nausea:    '⚠️ <strong>Frequent nausea</strong> may point to gastrointestinal issues or hormonal changes. Please consider a clinical consultation.',
+    insomnia:  '⚠️ <strong>Ongoing sleep issues</strong> detected. Chronic insomnia significantly impacts health — cognitive behavioural therapy for insomnia (CBT-I) is clinically proven to help.',
+    anxiety:   '⚠️ <strong>Elevated anxiety recurring</strong> in your logs. Persistent anxiety is a recognized clinical condition — speaking with a therapist can be genuinely transformative.',
+    chest:     '⚠️ <strong>Recurring chest tightness</strong> is flagged. Please consult a cardiologist or GP to rule out cardiac or respiratory conditions.',
+    dizzy:     '⚠️ <strong>Frequent dizziness</strong> noted. This pattern may suggest inner-ear dysfunction, postural hypotension, or neurological factors requiring evaluation.',
+    joint:     '⚠️ <strong>Persistent joint pain</strong> across sessions. This pattern may suggest inflammatory arthritis or other rheumatological conditions.',
+    appetite:  '⚠️ <strong>Ongoing appetite changes</strong> detected. Prolonged changes in appetite should be assessed by a clinician.',
+    eyes:      '⚠️ <strong>Recurring eye strain</strong> logged. Chronic strain can affect vision health — consider an eye examination.',
+    breath:    '⚠️ <strong>Repeated breathlessness</strong> flagged. Recurrent shortness of breath should be assessed by a pulmonologist or cardiologist.'
+  };
+
+  const tags = [
+    ...(syms.map(id => SYMPTOMS.find(s => s.id === id)?.label).filter(Boolean)),
+    ...(mood >= 4 ? ['Positive Affect'] : mood <= 2 ? ['Low Affect'] : []),
+    ...(journal.length > 100 ? ['Reflective'] : []),
+  ];
+
+  return { journal, mood, syms, frequent, mentalTexts, symptomInsights, frequentWarnings, tags, now };
+}
+
+function renderResults(r) {
+  const sec = document.getElementById('resultsSection');
+  sec.style.display = 'block';
+
+  const moodPct  = (r.mood / 5) * 100;
+  const moodColor = MOOD_COLORS[r.mood] || '#4ecdc4';
+  const moodLbl  = MOOD_LABELS[r.mood] || 'Unknown';
+
+  let symptomsHTML = '';
+  if (r.syms.length > 0) {
+    const insights = r.syms.map(id => {
+      const s = SYMPTOMS.find(x => x.id === id);
+      return `<strong>${s?.label}:</strong> ${r.symptomInsights[id] || 'Monitor this symptom.'}`;
+    }).join('<br><br>');
+    symptomsHTML = `
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-icon sky"><i data-lucide="stethoscope" style="width:16px;height:16px;"></i></div>
+        <span class="result-label">Symptom Analysis</span>
+      </div>
+      <div class="result-text">${insights}</div>
+    </div>`;
+  }
+
+  let warningsHTML = '';
+  if (r.frequent.length > 0) {
+    const warns = r.frequent.map(id => `<div style="margin-bottom:8px;">${r.frequentWarnings[id]}</div>`).join('');
+    warningsHTML = `
+    <div class="warning-card">
+      <div class="warning-header"><i data-lucide="alert-triangle" style="width:16px;height:16px;"></i> Persistent Symptom Alert</div>
+      <div class="warning-text">${warns}
+        <br><em>This is not a diagnosis. VitalLog AI flags patterns for your awareness — always consult a qualified healthcare professional.</em>
+      </div>
+    </div>`;
+  }
+
+  let tagsHTML = '';
+  if (r.tags.length > 0) {
+    tagsHTML = `<div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>`;
+  }
+
+  sec.innerHTML = `
+    <div class="divider"></div>
+    <div class="results-header">
+      <span class="results-title">Health Insights</span>
+      <span class="report-date">Generated ${r.now}</span>
+    </div>
+
+    <!-- Mood Score -->
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-icon mint"><i data-lucide="heart" style="width:16px;height:16px;"></i></div>
+        <span class="result-label">Mood Score</span>
+      </div>
+      <div class="mood-score-display">
+        <div class="score-bar-wrap">
+          <div class="score-bar-fill" id="scoreBarFill" style="width:0%; background: linear-gradient(90deg, var(--rose), ${moodColor});"></div>
+        </div>
+        <div class="score-num" style="color:${moodColor};">${r.mood}<span style="font-size:14px;color:var(--text-muted);">/5</span></div>
+      </div>
+      <div class="result-text" style="margin-top:10px;">Current mood: <strong>${moodLbl}</strong></div>
+      ${tagsHTML}
+    </div>
+
+    <!-- Mental Wellness -->
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-icon lavender"><i data-lucide="brain" style="width:16px;height:16px;"></i></div>
+        <span class="result-label">Mental Wellness</span>
+      </div>
+      <div class="result-text">${r.mentalTexts[r.mood] || r.mentalTexts[3]}</div>
+    </div>
+
+    ${symptomsHTML}
+    ${warningsHTML}
+
+    <!-- Recommendations -->
+    <div class="result-card">
+      <div class="result-card-header">
+        <div class="result-icon amber"><i data-lucide="lightbulb" style="width:16px;height:16px;"></i></div>
+        <span class="result-label">Daily Recommendations</span>
+      </div>
+      <div class="result-text">
+        ${getRecommendations(r.mood, r.syms)}
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      🛡️ VitalLog AI provides wellness insights for awareness only — not medical diagnosis or treatment advice.
+      Always consult a qualified healthcare professional for medical concerns.
+    </div>
+
+    <div style="margin-top:16px;display:flex;justify-content:center;">
+      <button class="reset-btn" onclick="resetApp()">
+        <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i> Start New Entry
+      </button>
+    </div>
+  `;
+
+  // Animate score bar
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.getElementById('scoreBarFill').style.width = moodPct + '%';
+    }, 100);
+  });
+
+  lucide.createIcons();
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function getRecommendations(mood, syms) {
+  const recs = [];
+  if (mood <= 2) {
+    recs.push('🧘 Try a 10-minute guided meditation or mindful breathing session today.');
+    recs.push('📞 Reach out to a friend, family member, or counsellor for connection and support.');
+  } else if (mood === 3) {
+    recs.push('🚶 A 20-minute walk outdoors can naturally elevate mood and energy.');
+    recs.push('📓 Continue journaling — writing regularly builds self-awareness over time.');
+  } else {
+    recs.push('⚡ Channel your positive energy into something creative or meaningful today.');
+    recs.push('🌱 This is a great day to establish or reinforce a healthy habit.');
+  }
+
+  if (syms.includes('fatigue') || syms.includes('insomnia')) {
+    recs.push('🌙 Aim for a consistent sleep/wake time and avoid screens 60 mins before bed.');
+  }
+  if (syms.includes('headache') || syms.includes('eyes')) {
+    recs.push('💧 Drink at least 8 glasses of water today and take regular screen breaks.');
+  }
+  if (syms.includes('anxiety')) {
+    recs.push('🫁 Practice box breathing: inhale 4s → hold 4s → exhale 4s → hold 4s. Repeat 4×.');
+  }
+  if (recs.length === 0) {
+    recs.push('✨ You\'re doing well — keep listening to your body and logging consistently.');
+  }
+
+  return recs.map(r => `<div style="margin-bottom:8px;">${r}</div>`).join('');
+}
+
+function resetApp() {
+  document.getElementById('journalText').value = '';
+  document.getElementById('charCount').textContent = '0 / 500';
+  document.getElementById('moodFill').style.width = '0%';
+  document.getElementById('moodLabel').textContent = 'Select your mood above';
+  document.getElementById('moodLabel').style.color = '';
+  document.querySelectorAll('.mood-emoji').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('symptomCountLabel').textContent = '';
+  selectedSymptoms.clear();
+  moodScore = 0;
+  const sec = document.getElementById('resultsSection');
+  sec.style.display = 'none';
+  sec.innerHTML = '';
+  const btn = document.getElementById('genBtn');
+  btn.innerHTML = `<i data-lucide="sparkles" style="width:18px;height:18px;"></i> Generate Health Insights`;
+  lucide.createIcons();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── START ────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
